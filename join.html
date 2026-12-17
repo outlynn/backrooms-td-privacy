@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Backrooms TD: a friend's room</title>
+<style>
+  :root { --bg: #121110; --fg: #fff6dc; --dim: #b5ad95; --line: #2a2721; --accent: #f2c230; }
+  body { background: var(--bg); color: var(--fg); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; }
+  main { max-width: 520px; margin: 0 auto; padding: 40px 20px 64px; text-align: center; }
+  h1 { font-size: 1.5em; margin: 0 0 0.3em; }
+  .dim { color: var(--dim); }
+  .code { font: 700 2.6em/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.18em; color: var(--accent);
+          border: 2px solid var(--line); border-radius: 14px; padding: 14px 8px; margin: 22px 0; user-select: all; }
+  a.btn, button { display: block; width: 100%; box-sizing: border-box; margin: 12px 0; padding: 18px 12px; border-radius: 14px;
+          font: 700 1.1em system-ui, sans-serif; text-decoration: none; border: 0; cursor: pointer; }
+  .main { background: var(--accent); color: #121110; }
+  .second { background: var(--line); color: var(--fg); }
+  ol { text-align: left; color: var(--dim); padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<main>
+<h1>A friend calls you into the Backrooms</h1>
+<p class="dim">Play one battle together: with 2 of you everyone gets +10% water, with 3 — +25%.</p>
+<div class="code" id="code">······</div>
+<a class="btn main" id="open" href="#">OPEN THE GAME AND JOIN</a>
+<button class="second" id="copy">COPY THE INVITE</button>
+<a class="btn second" id="store" href="https://play.google.com/store/apps/details?id=com.Zelbros.BackroomsTD">GET THE GAME</a>
+<ol>
+  <li>No game yet? Tap COPY THE INVITE, then GET THE GAME.</li>
+  <li>Open the game: it finds the copied invite and asks to join the room.</li>
+</ol>
+<p class="dim" id="note"></p>
+</main>
+<script>
+  // 17.12 FRIENDS: join.html?c=K7QX2M — opens backroomstd://join?c=K7QX2M (the game takes it, LobbyController.Friends.cs),
+  // or Google Play when the game is not there. The invite on the clipboard is what the game reads after a fresh install.
+  var pkg = "com.Zelbros.BackroomsTD";
+  var store = "https://play.google.com/store/apps/details?id=" + pkg;
+  var m = /[?&](?:c|code)=([A-Za-z0-9]{4,8})/.exec(location.search);
+  var code = m ? m[1].toUpperCase() : "";
+  var el = document.getElementById("code");
+  var open = document.getElementById("open");
+  var invite = "Join my Backrooms TD room: " + code;
+  if (!code) {
+    el.textContent = "NO CODE";
+    open.style.display = "none"; document.getElementById("copy").style.display = "none";
+    document.getElementById("note").textContent = "The link has no room code. Ask your friend to send it again.";
+  } else {
+    el.textContent = code;
+    var android = /Android/i.test(navigator.userAgent);
+    open.href = android
+      ? "intent://join?c=" + code + "#Intent;scheme=backroomstd;package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent(store) + ";end"
+      : "backroomstd://join?c=" + code;
+  }
+  document.getElementById("copy").onclick = function () {
+    var done = function () { document.getElementById("note").textContent = "Copied. Now open or install the game."; };
+    if (navigator.clipboard) navigator.clipboard.writeText(invite).then(done, function () { el.focus(); });
+    else { var t = document.createElement("textarea"); t.value = invite; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done(); }
+  };
+  // copying first makes a fresh install still find the room
+  open.addEventListener("click", function () { if (navigator.clipboard && code) navigator.clipboard.writeText(invite).catch(function () {}); });
+</script>
+</body>
+</html>
